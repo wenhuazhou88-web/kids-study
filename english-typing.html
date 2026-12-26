@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>周周英语打字闯关</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#FFF7E8,#EAF6FF);min-height:100vh;display:flex;justify-content:center;padding:18px 14px 30px}
+  #app{width:100%;max-width:600px}
+  .hud{display:flex;justify-content:space-between;align-items:center;font-size:1.05em;color:#5a5a5a;margin-bottom:10px}
+  .hud b{color:#333}
+  .card{background:#fff;border-radius:22px;padding:22px 20px;box-shadow:0 6px 18px rgba(0,0,0,.08);margin-bottom:14px}
+  h1{font-size:1.6em;color:#333;text-align:center;margin-bottom:8px}
+  .sub{color:#8a8a8a;text-align:center;font-size:.95em;line-height:1.7}
+  .btn{display:block;width:100%;border:none;border-radius:18px;background:#FF8C42;color:#fff;font-size:1.35em;font-weight:700;padding:16px;margin-top:16px;cursor:pointer}
+  .btn:active{transform:scale(.97)}
+  .btn.ghost{background:#fff;color:#FF8C42;border:3px solid #FF8C42;font-size:1.05em;padding:12px}
+  .cn{font-size:2.4em;font-weight:800;color:#2b2b2b;text-align:center;margin:6px 0 14px;word-break:break-all}
+  .cn small{display:block;font-size:.38em;color:#9a9a9a;font-weight:400;margin-top:4px}
+  .boxes{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0 16px;min-height:70px}
+  .box{width:52px;height:64px;border-radius:12px;border:3px solid #d9d9d9;display:flex;align-items:center;justify-content:center;font-size:2em;font-weight:800;color:#333;background:#fafafa;text-transform:none}
+  .box.fixed{border-color:transparent;background:transparent;color:#999;width:26px}
+  .box.cur{border-color:#FF8C42;background:#FFF3E6;box-shadow:0 0 0 4px rgba(255,140,66,.18)}
+  .box.ok{border-color:#37b24d;background:#E9F9EC;color:#1f7a33}
+  .box.bad{border-color:#e03131;background:#FFE8E8;animation:sh .28s}
+  @keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .hint{text-align:center;color:#888;font-size:.95em;min-height:1.4em}
+  .kb{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+  .kb .row{display:flex;justify-content:center;gap:5px}
+  .kb button{flex:0 0 auto;width:8.4vw;max-width:46px;height:52px;border:none;border-radius:12px;background:#fff;box-shadow:0 3px 0 #d8d8d8;font-size:1.15em;font-weight:700;color:#333;cursor:pointer}
+  .kb button:active{transform:translateY(2px);box-shadow:0 1px 0 #d8d8d8}
+  .dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+  .dots span{width:12px;height:12px;border-radius:6px;background:#e2e2e2}
+  .dots span.done{background:#37b24d}.dots span.now{background:#FF8C42}
+  .stars{font-size:1.2em;text-align:center;margin:8px 0}
+  .wl{background:#FFF8F0;border-radius:14px;padding:12px 14px;margin-top:10px;font-size:1.05em;line-height:1.9;color:#444}
+  .wl b{color:#e8590c;font-size:1.15em}
+  .foot{text-align:center;color:#c7c7c7;font-size:.8em;margin-top:10px}
+  .hide{display:none}
+  @media(max-width:420px){.box{width:40px;height:52px;font-size:1.5em}.cn{font-size:1.9em}.kb button{width:8.8vw;height:46px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hud">
+    <div>⭐ 星星 <b id="hStar">0</b></div>
+    <div>🎓 毕业 <b id="hGrad">0</b>/<b id="hTotal">0</b></div>
+  </div>
+
+  <div id="home" class="card">
+    <h1>⌨️ 周周英语打字闯关</h1>
+    <div class="sub" id="homeDesc">看中文，敲英文。每关 5 个词，每个词敲 2 遍，约 2 分钟。</div>
+    <div class="stars" id="homeStars"></div>
+    <button class="btn" id="btnStart">开始闯关</button>
+    <button class="btn ghost" id="btnReset">清空记录（爸爸用）</button>
+  </div>
+
+  <div id="game" class="card hide">
+    <div class="hud" style="margin-bottom:4px">
+      <div id="qNo">第 1 / 10 题</div>
+      <div id="qErr">敲错 0 次</div>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="cn" id="cn"></div>
+    <div class="boxes" id="boxes"></div>
+    <div class="hint" id="hint">用键盘敲字母，也可以点下面的字母键</div>
+    <div class="kb" id="kb"></div>
+    <button class="btn ghost" id="btnSpeak" style="margin-top:12px">🔊 听一听</button>
+  </div>
+
+  <div id="done" class="card hide">
+    <h1 id="doneTitle">🎉 太棒了！</h1>
+    <div class="sub" id="doneSub"></div>
+    <div id="doneList"></div>
+    <button class="btn" id="btnNext">再来一关</button>
+    <button class="btn ghost" id="btnHome">回到首页</button>
+  </div>
+
+  <div class="foot">爸爸做的 · 错词来自英语默写错词本</div>
+</div>
+
+<script>
+const WORDS = [{"cn":"秋天","en":"autumn","unit":"U4","n":4},{"cn":"棕色","en":"brown","unit":"U2","n":3},{"cn":"跳舞","en":"dance","unit":"U6","n":3},{"cn":"脖子","en":"neck","unit":"U3","n":3},{"cn":"点心；小吃","en":"snack","unit":"U5","n":3},{"cn":"什么","en":"what","unit":"U4","n":3},{"cn":"白色","en":"white","unit":"U2","n":3},{"cn":"可爱的","en":"cute","unit":"U2","n":2},{"cn":"有（第三人称单数）","en":"has","unit":"U3","n":2},{"cn":"护士","en":"nurse","unit":"U8","n":2},{"cn":"请","en":"please","unit":"U5","n":2},{"cn":"老虎","en":"tiger","unit":"U3","n":2},{"cn":"也；太","en":"too","unit":"U2","n":2},{"cn":"黄色的","en":"yellow","unit":"U4","n":2},{"cn":"酸奶","en":"yogurt","unit":"U5","n":2},{"cn":"你呢？","en":"How about you?","unit":"补充","n":1},{"cn":"夫人；太太","en":"Mrs","unit":"U1","n":1},{"cn":"苹果","en":"apple","unit":"U4","n":1},{"cn":"是（复数 be 动词）","en":"are","unit":"U4","n":1},{"cn":"椅子","en":"chair","unit":"U7","n":1},{"cn":"使…干净","en":"clean","unit":"U7","n":1},{"cn":"打扫干净","en":"clean up","unit":"U7","n":1},{"cn":"厨师","en":"cook","unit":"U8","n":1},{"cn":"凉快的；酷","en":"cool","unit":"U4","n":1},{"cn":"纸杯蛋糕","en":"cupcake","unit":"U5","n":1},{"cn":"书桌","en":"desk","unit":"U7","n":1},{"cn":"每天","en":"every day","unit":"U6","n":1},{"cn":"农民","en":"farmer","unit":"U8","n":1},{"cn":"胖的","en":"fat","unit":"补充","n":1},{"cn":"上学","en":"go to school","unit":"U2","n":1},{"cn":"他是","en":"he's","unit":"U1","n":1},{"cn":"它","en":"it","unit":"U3","n":1},{"cn":"喜欢","en":"like","unit":"U5","n":1},{"cn":"妈妈","en":"mum","unit":"U1","n":1},{"cn":"梨","en":"pear","unit":"U4","n":1},{"cn":"做游戏","en":"play games","unit":"U6","n":1},{"cn":"土豆","en":"potato","unit":"U4","n":1},{"cn":"读书","en":"read","unit":"U6","n":1},{"cn":"她是","en":"she's","unit":"U1","n":1},{"cn":"唱歌","en":"sing","unit":"U6","n":1},{"cn":"这么；非常","en":"so","unit":"U4","n":1},{"cn":"桌子（餐桌）","en":"table","unit":"U7","n":1},{"cn":"老师","en":"teacher","unit":"U8","n":1},{"cn":"工人","en":"worker","unit":"U8","n":1},{"cn":"好吃的","en":"yummy","unit":"U5","n":1}];
+
+const KEY = 'zzEngTypingV1';
+const $ = id => document.getElementById(id);
+
+function load(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(KEY));
+    if(raw && raw.words) return raw;
+  }catch(e){}
+  return {words:{}, stars:0, plays:0};
+}
+let S = load();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+function wordState(en){
+  if(!S.words[en]) S.words[en] = {p:0, grad:false};
+  return S.words[en];
+}
+function gradCount(){ return WORDS.filter(w=>wordState(w.en).grad).length; }
+
+/* ---------- 声音（WebAudio 合成，不联网） ---------- */
+let ac = null;
+function tone(freq, dur, type){
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.value = 0.06; o.connect(g); g.connect(ac.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+    o.stop(ac.currentTime + dur);
+  }catch(e){}
+}
+function speakWord(text){
+  try{
+    if(!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US'; u.rate = 0.85;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ---------- 首页 ---------- */
+function renderHome(){
+  $('hStar').textContent = S.stars;
+  $('hGrad').textContent = gradCount();
+  $('hTotal').textContent = WORDS.length;
+  const left = WORDS.length - gradCount();
+  $('homeDesc').textContent = left > 0
+    ? '看中文，敲英文。每关 5 个词，每个词敲 2 遍，约 2 分钟。还没毕业 ' + left + ' 个词。'
+    : '全部词都毕业啦！现在每关随机复习 5 个词。';
+  $('homeStars').textContent = '⭐'.repeat(Math.min(S.stars, 12)) + (S.stars > 12 ? ' …共 ' + S.stars + ' 颗' : '');
+}
+
+/* ---------- 关卡 ---------- */
+let level = null;          // {order:[word...], idx, errors, wrongSet}
+
+function shuffle(a){
+  a = a.slice();
+  for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function pickWords(){
+  const pool = WORDS.filter(w => !wordState(w.en).grad);
+  const shuf = shuffle(pool);
+  shuf.sort((a, b) => (wordState(a.en).p - wordState(b.en).p) || (b.n - a.n));
+  let picked = shuf.slice(0, 5);
+  if(picked.length < 5){
+    const rest = shuffle(WORDS.filter(w => !picked.includes(w)));
+    picked = picked.concat(rest.slice(0, 5 - picked.length));
+  }
+  return picked;
+}
+
+function makeOrder(words){
+  let ord = shuffle(words.concat(words));
+  for(let i = 1; i < ord.length; i++){
+    if(ord[i].en === ord[i - 1].en){
+      const j = ord.findIndex((w, k) => k > i && w.en !== ord[i - 1].en);
+      if(j > 0){ const t = ord[i]; ord[i] = ord[j]; ord[j] = t; }
+    }
+  }
+  return ord;
+}
+
+function startLevel(){
+  level = {order: makeOrder(pickWords()), idx: 0, errors: 0, wrongSet: new Set(), rounds: []};
+  S.plays = (S.plays || 0) + 1; save();
+  $('home').classList.add('hide'); $('done').classList.add('hide'); $('game').classList.remove('hide');
+  renderDots();
+  showRound();
+}
+
+function renderDots(){
+  $('dots').innerHTML = level.order.map((w, i) =>
+    '<span class="' + (i < level.idx ? 'done' : i === level.idx ? 'now' : '') + '"></span>').join('');
+}
+
+let cur = null;   // {w, en, letterPos, ptr, err, locked}
+
+function showRound(){
+  const w = level.order[level.idx];
+  const en = w.en;
+  const letterPos = [];
+  for(let i = 0; i < en.length; i++) if(/[a-zA-Z]/.test(en[i])) letterPos.push(i);
+  cur = {w, en, letterPos, ptr: 0, err: 0, locked: false};
+  $('qNo').textContent = '第 ' + (level.idx + 1) + ' / ' + level.order.length + ' 题';
+  $('qErr').textContent = '敲错 ' + level.errors + ' 次';
+  $('cn').innerHTML = w.cn + '<small>' + w.unit + '</small>';
+  $('hint').textContent = '用键盘敲字母，也可以点下面的字母键';
+  renderBoxes();
+  renderDots();
+}
+
+function renderBoxes(){
+  const en = cur.en, b = $('boxes');
+  let html = '';
+  for(let i = 0; i < en.length; i++){
+    if(/[a-zA-Z]/.test(en[i])){
+      const isCur = cur.letterPos[cur.ptr] === i;
+      html += '<div class="box' + (isCur ? ' cur' : '') + '" data-i="' + i + '"></div>';
+    }else{
+      html += '<div class="box fixed">' + (en[i] === ' ' ? '␣' : en[i]) + '</div>';
+    }
+  }
+  b.innerHTML = html;
+}
+
+function handleKey(ch){
+  if(!cur || cur.locked) return;
+  const pos = cur.letterPos[cur.ptr];
+  if(pos === undefined) return;
+  const target = cur.en[pos];
+  const box = document.querySelector('.box[data-i="' + pos + '"]');
+  if(ch.toLowerCase() === target.toLowerCase()){
+    box.textContent = target;           // 显示正确大小写
+    box.classList.remove('cur'); box.classList.add('ok');
+    cur.ptr++;
+    tone(880, 0.08);
+    if(cur.ptr >= cur.letterPos.length){ wordDone(); return; }
+    const nx = document.querySelector('.box[data-i="' + cur.letterPos[cur.ptr] + '"]');
+    if(nx) nx.classList.add('cur');
+  }else{
+    box.classList.add('bad'); tone(200, 0.12, 'square');
+    level.errors++; cur.err++; level.wrongSet.add(cur.w.en);
+    $('qErr').textContent = '敲错 ' + level.errors + ' 次';
+    setTimeout(() => box.classList.remove('bad'), 320);
+  }
+}
+
+function wordDone(){
+  cur.locked = true;
+  const st = wordState(cur.en);
+  const clean = cur.err === 0;
+  level.rounds.push({en: cur.en, clean});
+  if(clean){ st.p = Math.min(3, st.p + 1); if(st.p >= 3) st.grad = true; }
+  else { st.p = 0; }
+  save();
+  $('hGrad').textContent = gradCount(); $('hStar').textContent = S.stars;
+  tone(clean ? 1046 : 660, 0.15);
+  $('hint').textContent = clean ? '✅ 一遍就对！' : '✏️ 记住：' + cur.en;
+  speakWord(cur.en);
+  setTimeout(() => {
+    level.idx++;
+    if(level.idx >= level.order.length) finishLevel();
+    else showRound();
+  }, 900);
+}
+
+function finishLevel(){
+  $('game').classList.add('hide'); $('done').classList.remove('hide');
+  const perfect = level.errors === 0;
+  if(perfect) S.stars++;
+  save();
+  $('doneTitle').textContent = perfect ? '🌟 全对通关！' : '🎉 这一关完成啦！';
+  $('doneSub').textContent = perfect
+    ? '一个字母都没敲错，太厉害了。星星 +1。'
+    : '敲错了 ' + level.errors + ' 次，没关系，错的词再敲一遍就记住了。';
+  let html = '';
+  if(level.wrongSet.size){
+    html += '<div class="wl"><b>这几个词要再看一眼：</b><br>';
+    level.wrongSet.forEach(en => {
+      const w = WORDS.find(x => x.en === en);
+      html += (w ? w.cn : '') + ' — <b>' + en + '</b><br>';
+    });
+    html += '</div>';
+  }
+  const graded = WORDS.filter(w => wordState(w.en).grad);
+  html += '<div class="wl">🎓 已毕业 ' + graded.length + ' / ' + WORDS.length + ' 个词<br>' +
+          graded.map(w => w.en).join('、') + '</div>';
+  $('doneList').innerHTML = html;
+  renderHome();
+}
+
+/* ---------- 屏幕键盘 ---------- */
+(function buildKb(){
+  const rows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+  $('kb').innerHTML = rows.map(r =>
+    '<div class="row">' + r.split('').map(c => '<button data-k="' + c + '">' + c + '</button>').join('') + '</div>').join('');
+  $('kb').addEventListener('click', e => {
+    const b = e.target.closest('button[data-k]');
+    if(b) handleKey(b.dataset.k);
+  });
+})();
+
+document.addEventListener('keydown', e => {
+  if(e.repeat) return;
+  if(/^[a-zA-Z]$/.test(e.key)){ e.preventDefault(); handleKey(e.key); }
+  if(e.key === 'Backspace' || e.key === ' ') e.preventDefault();   // 不许退格、空格自己会补
+});
+
+$('btnStart').onclick = startLevel;
+$('btnNext').onclick = startLevel;
+$('btnHome').onclick = () => { $('done').classList.add('hide'); $('game').classList.add('hide'); $('home').classList.remove('hide'); renderHome(); };
+$('btnSpeak').onclick = () => { if(cur) speakWord(cur.en); };
+$('btnReset').onclick = () => {
+  if(confirm('清空所有星星和毕业记录？')){ S = {words:{}, stars:0, plays:0}; save(); renderHome(); }
+};
+
+renderHome();
+</script>
+</body>
+</html>
